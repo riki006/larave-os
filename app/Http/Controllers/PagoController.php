@@ -7,20 +7,7 @@ use Illuminate\Http\Request;
 
 class PagoController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Validar el carrito antes del pago de prueba
-    |--------------------------------------------------------------------------
-    |
-    | Comprueba que cada producto tenga una variante válida,
-    | que siga activo y que existan unidades suficientes
-    | de la talla y el color seleccionados.
-    |
-    | Esta validación no descuenta inventario.
-    | El descuento definitivo ocurre en PedidoController.
-    |
-    */
-
+    // Validar el carrito antes del pago de prueba
     private function validarCarrito(Request $request): array
     {
         $carrito = Carrito::with([
@@ -47,29 +34,19 @@ class PagoController extends Controller
             $variante = $detalle->variante;
             $cantidad = (int) $detalle->cantidad;
 
-            /*
-            |--------------------------------------------------------------------------
-            | Comprobar que el producto esté disponible
-            |--------------------------------------------------------------------------
-            */
-
+            //Comprobar que el producto esté disponible
             if (!$producto || $producto->estado !== 'activo') {
                 return [
                     'valido' => false,
                     'carrito' => $carrito,
                     'total' => '0.00',
                     'mensaje' =>
-                        'Uno de los productos de tu carrito '
+                    'Uno de los productos de tu carrito '
                         . 'ya no está disponible.',
                 ];
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Comprobar que exista una variante válida
-            |--------------------------------------------------------------------------
-            */
-
+            //Comprobar que exista una variante válida
             if (
                 !$variante ||
                 (int) $variante->producto_id !== (int) $producto->id
@@ -79,17 +56,14 @@ class PagoController extends Controller
                     'carrito' => $carrito,
                     'total' => '0.00',
                     'mensaje' =>
-                        'Uno de los artículos no tiene una talla '
+                    'Uno de los artículos no tiene una talla '
                         . 'y un color válidos. Elimínalo del carrito '
                         . 'y agrégalo nuevamente.',
                 ];
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Validar cantidad y existencias de la variante
-            |--------------------------------------------------------------------------
-            */
+            //Validar cantidad y existencias de la variante
+
 
             if ($cantidad < 1) {
                 return [
@@ -97,7 +71,7 @@ class PagoController extends Controller
                     'carrito' => $carrito,
                     'total' => '0.00',
                     'mensaje' =>
-                        'Hay una cantidad inválida en tu carrito.',
+                    'Hay una cantidad inválida en tu carrito.',
                 ];
             }
 
@@ -107,7 +81,7 @@ class PagoController extends Controller
                     'carrito' => $carrito,
                     'total' => '0.00',
                     'mensaje' =>
-                        'No hay suficientes existencias de '
+                    'No hay suficientes existencias de '
                         . $producto->nombre
                         . ' (talla ' . $variante->talla
                         . ', color ' . $variante->color . '). '
@@ -115,11 +89,8 @@ class PagoController extends Controller
                 ];
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Calcular el total en centavos
-            |--------------------------------------------------------------------------
-            */
+            //Calcular el total en centavos
+
 
             $precioCentavos = (int) round(
                 (float) $producto->precio * 100
@@ -141,11 +112,8 @@ class PagoController extends Controller
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Mostrar pantalla de pago de prueba
-    |--------------------------------------------------------------------------
-    */
+    //Mostrar pantalla de pago de prueba
+
 
     public function index(Request $request)
     {
@@ -166,11 +134,8 @@ class PagoController extends Controller
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Procesar pago simulado
-    |--------------------------------------------------------------------------
-    */
+    //Procesar pago simulado
+
 
     public function procesar(Request $request)
     {
@@ -181,19 +146,11 @@ class PagoController extends Controller
             ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Evitar reutilizar una autorización anterior
-        |--------------------------------------------------------------------------
-        */
-
+        //Evitar reutilizar una autorización anterior
         $request->session()->forget('pago_demo_autorizado');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Pago de prueba rechazado
-        |--------------------------------------------------------------------------
-        */
+        //Pago de prueba rechazado
+
 
         if ($datos['resultado'] === 'rechazado') {
             return redirect()
@@ -201,19 +158,11 @@ class PagoController extends Controller
                 ->with(
                     'error',
                     'El pago de prueba fue rechazado. '
-                    . 'No se realizó ningún cobro ni se registró el pedido.'
+                        . 'No se realizó ningún cobro ni se registró el pedido.'
                 );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Comprobar nuevamente el carrito
-        |--------------------------------------------------------------------------
-        |
-        | El inventario o las cantidades pueden cambiar mientras
-        | el cliente está en la pantalla de pago.
-        |
-        */
+        //Comprobar nuevamente el carrito
 
         $validacion = $this->validarCarrito($request);
 
@@ -223,29 +172,15 @@ class PagoController extends Controller
                 ->with('error', $validacion['mensaje']);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Autorizar la finalización del pago de prueba
-        |--------------------------------------------------------------------------
-        */
+        //Autorizar la finalización del pago de prueba
+
 
         $request->session()->put(
             'pago_demo_autorizado',
             true
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registrar el pedido
-        |--------------------------------------------------------------------------
-        |
-        | PedidoController vuelve a validar el inventario
-        | dentro de una transacción con bloqueos.
-        |
-        | Si falla la validación, no se registra un pedido
-        | parcial ni se descuenta inventario.
-        |
-        */
+        //Registrar el pedido
 
         return app(PedidoController::class)->finalizar($request);
     }

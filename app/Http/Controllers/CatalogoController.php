@@ -8,21 +8,6 @@ use Illuminate\Http\Request;
 
 class CatalogoController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Mostrar el catálogo público
-    |--------------------------------------------------------------------------
-    |
-    | Mostramos únicamente productos activos.
-    |
-    | Cargamos:
-    | - Categoría del producto.
-    | - Variantes de talla, color y existencia.
-    |
-    | Conservamos la búsqueda, los filtros,
-    | la paginación y la respuesta AJAX.
-    |
-    */
     public function index(Request $request)
     {
         // Obtener las categorías ordenadas por nombre.
@@ -59,12 +44,6 @@ class CatalogoController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        /*
-         * Respuesta para búsquedas dinámicas con JavaScript.
-         *
-         * La vista parcial también recibe los productos
-         * con sus variantes cargadas.
-         */
         if ($request->ajax()) {
             return response()->json([
                 'html' => view(
@@ -83,13 +62,7 @@ class CatalogoController extends Controller
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Mostrar los detalles de un producto
-    |--------------------------------------------------------------------------
-    |
-    | Solo permitimos visualizar productos activos.
-    */
+    
     public function show(Producto $producto)
     {
         // No permitir visualizar productos inactivos.

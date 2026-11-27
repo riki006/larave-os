@@ -7,7 +7,9 @@
     <title>Administrar pedidos - Los Laraveños</title>
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -22,7 +24,10 @@
             padding: 22px 8%;
         }
 
-        header h2 { margin: 0; }
+        header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
 
         .container {
             max-width: 1150px;
@@ -46,6 +51,18 @@
             margin-bottom: 25px;
         }
 
+        .top h2 {
+            margin: 0 0 10px;
+            color: #0f172a;
+            font-size: 24px;
+        }
+
+        .top p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
         .btn {
             display: inline-block;
             background: #2563eb;
@@ -55,13 +72,23 @@
             border-radius: 7px;
             font-weight: bold;
             font-size: 14px;
+            white-space: nowrap;
+            transition: background .2s;
         }
 
-        .tabla-responsive { overflow-x: auto; }
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .tabla-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            white-space: nowrap;
         }
 
         th {
@@ -69,14 +96,18 @@
             color: white;
             text-align: left;
             padding: 14px;
+            font-size: 13px;
         }
 
         td {
             padding: 14px;
             border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
         }
 
-        tr:hover { background: #f8fafc; }
+        tbody tr:hover {
+            background: #f8fafc;
+        }
 
         .estado {
             display: inline-block;
@@ -118,12 +149,75 @@
             color: #64748b;
         }
 
-        .paginacion { margin-top: 20px; }
+        .paginacion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
 
-        /*
-         * Mensajes de respaldo.
-         * Se muestran si SweetAlert2 no está disponible.
-         */
+        .paginacion-info {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .paginacion-info strong {
+            color: #0f172a;
+        }
+
+        .paginacion-enlaces {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pagina {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            background: white;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all .2s;
+        }
+
+        a.pagina:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .pagina-activa {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+
+        .pagina-deshabilitada {
+            background: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .pagina-puntos {
+            border-color: transparent;
+            background: transparent;
+            color: #64748b;
+        }
+
         .mensaje {
             padding: 15px 18px;
             border-radius: 9px;
@@ -148,9 +242,58 @@
             margin: 8px 0 0;
             padding-left: 20px;
         }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+
+            header h2 {
+                font-size: 18px;
+                line-height: 1.5;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .top h2 {
+                font-size: 21px;
+            }
+
+            .top {
+                align-items: flex-start;
+            }
+
+            .paginacion {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .paginacion-enlaces {
+                justify-content: center;
+            }
+
+            .pagina {
+                min-width: 34px;
+                height: 36px;
+                padding: 0 9px;
+                font-size: 12px;
+            }
+
+            th,
+            td {
+                padding: 12px;
+            }
+        }
     </style>
 
-    {{-- SweetAlert2 para esta vista independiente --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
@@ -170,15 +313,10 @@
             </div>
 
             <a href="{{ route('admin.index') }}" class="btn">
-                Volver al panel
+                ← Volver al panel
             </a>
         </div>
 
-        {{--
-            Mensajes de Laravel.
-            SweetAlert2 los mostrará cuando esté disponible.
-            Si no carga, se conservarán estos avisos.
-        --}}
         <div id="mensajes-pedidos">
 
             @if(session('success'))
@@ -211,13 +349,18 @@
 
             <div class="vacio">
                 <h3>No hay pedidos registrados.</h3>
-                <p>Los pedidos aparecerán aquí cuando los clientes compren.</p>
+
+                <p>
+                    Los pedidos aparecerán aquí cuando los clientes compren.
+                </p>
             </div>
 
         @else
 
             <div class="tabla-responsive">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>N.º pedido</th>
@@ -230,9 +373,14 @@
                     </thead>
 
                     <tbody>
+
                         @foreach($pedidos as $pedido)
+
                             <tr>
-                                <td><strong>#{{ $pedido->id }}</strong></td>
+
+                                <td>
+                                    <strong>#{{ $pedido->id }}</strong>
+                                </td>
 
                                 <td>
                                     {{ $pedido->user?->name ?? 'Usuario no disponible' }}
@@ -258,19 +406,146 @@
                                     <a
                                         href="{{ route('admin.pedidos.show', $pedido) }}"
                                         class="btn">
-
                                         Ver detalles
-
                                     </a>
                                 </td>
+
                             </tr>
+
                         @endforeach
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <div class="paginacion">
-                {{ $pedidos->links() }}
+
+                <div class="paginacion-info">
+
+                    Mostrando
+                    <strong>{{ $pedidos->firstItem() }}</strong>
+                    al
+                    <strong>{{ $pedidos->lastItem() }}</strong>
+                    de
+                    <strong>{{ $pedidos->total() }}</strong>
+                    pedidos registrados.
+
+                </div>
+
+                @if($pedidos->hasPages())
+
+                    @php
+                        $paginaActual = $pedidos->currentPage();
+                        $ultimaPagina = $pedidos->lastPage();
+
+                        $inicio = max(1, $paginaActual - 2);
+                        $fin = min($ultimaPagina, $paginaActual + 2);
+                    @endphp
+
+                    <nav
+                        class="paginacion-enlaces"
+                        aria-label="Paginación de pedidos">
+
+                        @if($pedidos->onFirstPage())
+
+                            <span
+                                class="pagina pagina-deshabilitada"
+                                aria-disabled="true">
+                                ‹ Anterior
+                            </span>
+
+                        @else
+
+                            <a
+                                href="{{ $pedidos->previousPageUrl() }}"
+                                class="pagina"
+                                rel="prev">
+                                ‹ Anterior
+                            </a>
+
+                        @endif
+
+                        @if($inicio > 1)
+
+                            <a
+                                href="{{ $pedidos->url(1) }}"
+                                class="pagina">
+                                1
+                            </a>
+
+                            @if($inicio > 2)
+                                <span class="pagina pagina-puntos">
+                                    ...
+                                </span>
+                            @endif
+
+                        @endif
+
+                        @for($pagina = $inicio; $pagina <= $fin; $pagina++)
+
+                            @if($pagina == $paginaActual)
+
+                                <span
+                                    class="pagina pagina-activa"
+                                    aria-current="page">
+                                    {{ $pagina }}
+                                </span>
+
+                            @else
+
+                                <a
+                                    href="{{ $pedidos->url($pagina) }}"
+                                    class="pagina">
+                                    {{ $pagina }}
+                                </a>
+
+                            @endif
+
+                        @endfor
+
+                        @if($fin < $ultimaPagina)
+
+                            @if($fin < $ultimaPagina - 1)
+
+                                <span class="pagina pagina-puntos">
+                                    ...
+                                </span>
+
+                            @endif
+
+                            <a
+                                href="{{ $pedidos->url($ultimaPagina) }}"
+                                class="pagina">
+                                {{ $ultimaPagina }}
+                            </a>
+
+                        @endif
+
+                        @if($pedidos->hasMorePages())
+
+                            <a
+                                href="{{ $pedidos->nextPageUrl() }}"
+                                class="pagina"
+                                rel="next">
+                                Siguiente ›
+                            </a>
+
+                        @else
+
+                            <span
+                                class="pagina pagina-deshabilitada"
+                                aria-disabled="true">
+                                Siguiente ›
+                            </span>
+
+                        @endif
+
+                    </nav>
+
+                @endif
+
             </div>
 
         @endif
@@ -281,9 +556,6 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
-        /*
-         * Mensajes enviados por Laravel.
-         */
         const mensajeExito = @json(session('success'));
         const mensajeError = @json(session('error'));
         const erroresValidacion = @json($errors->all());
@@ -291,10 +563,6 @@
         const contenedorMensajes =
             document.getElementById('mensajes-pedidos');
 
-        /*
-         * Si SweetAlert2 no está disponible,
-         * los mensajes HTML permanecen visibles.
-         */
         if (typeof Swal === 'undefined') {
             return;
         }
@@ -303,12 +571,6 @@
         let titulo = '';
         let contenido = '';
 
-        /*
-         * Prioridad:
-         * 1. Errores de validación.
-         * 2. Error de sesión.
-         * 3. Mensaje de éxito.
-         */
         if (erroresValidacion.length > 0) {
 
             tipo = 'error';
@@ -333,10 +595,6 @@
             return;
         }
 
-        /*
-         * Ocultar avisos HTML únicamente cuando
-         * SweetAlert2 está disponible.
-         */
         if (contenedorMensajes) {
             contenedorMensajes.style.display = 'none';
         }

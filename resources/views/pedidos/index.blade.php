@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -311,6 +310,39 @@
         .paginacion {
             padding: 22px 24px;
             border-top: 1px solid var(--borde);
+        }
+
+        .paginacion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .paginacion-info { color: var(--gris); font-size: 13px; }
+        .paginacion-info strong { color: var(--texto); }
+        .paginacion-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .pagina {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--borde);
+            border-radius: 7px;
+            background: white;
+            color: var(--texto);
+            font-size: 13px;
+            font-weight: bold;
+        }
+        a.pagina:hover { background: #eff6ff; border-color: var(--principal); color: var(--principal); }
+        .pagina-activa { background: var(--principal); border-color: var(--principal); color: white; }
+        .pagina-deshabilitada { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+        .pagina-puntos { border-color: transparent; }
+        @media (max-width: 700px) {
+            .paginacion { justify-content: center; text-align: center; }
+            .paginacion-enlaces { justify-content: center; }
         }
 
         .vacio {
@@ -759,7 +791,50 @@
                 </div>
 
                 <div class="paginacion">
-                    {{ $pedidos->links() }}
+                    <div class="paginacion-info">
+                        Mostrando del <strong>{{ $pedidos->firstItem() }}</strong>
+                        al <strong>{{ $pedidos->lastItem() }}</strong>
+                        de <strong>{{ $pedidos->total() }}</strong> pedidos realizados.
+                    </div>
+                    @if($pedidos->hasPages())
+                        @php
+                            $actual = $pedidos->currentPage();
+                            $ultima = $pedidos->lastPage();
+                            $inicio = max(1, $actual - 2);
+                            $fin = min($ultima, $actual + 2);
+                        @endphp
+                        <nav class="paginacion-enlaces" aria-label="Paginación de pedidos">
+                            @if($pedidos->onFirstPage())
+                                <span class="pagina pagina-deshabilitada" aria-disabled="true">‹ Anterior</span>
+                            @else
+                                <a class="pagina" href="{{ $pedidos->previousPageUrl() }}" rel="prev">‹ Anterior</a>
+                            @endif
+                            @if($inicio > 1)
+                                <a class="pagina" href="{{ $pedidos->url(1) }}">1</a>
+                                @if($inicio > 2)
+                                    <span class="pagina pagina-puntos">…</span>
+                                @endif
+                            @endif
+                            @for($pagina = $inicio; $pagina <= $fin; $pagina++)
+                                @if($pagina === $actual)
+                                    <span class="pagina pagina-activa" aria-current="page">{{ $pagina }}</span>
+                                @else
+                                    <a class="pagina" href="{{ $pedidos->url($pagina) }}">{{ $pagina }}</a>
+                                @endif
+                            @endfor
+                            @if($fin < $ultima)
+                                @if($fin < $ultima - 1)
+                                    <span class="pagina pagina-puntos">…</span>
+                                @endif
+                                <a class="pagina" href="{{ $pedidos->url($ultima) }}">{{ $ultima }}</a>
+                            @endif
+                            @if($pedidos->hasMorePages())
+                                <a class="pagina" href="{{ $pedidos->nextPageUrl() }}" rel="next">Siguiente ›</a>
+                            @else
+                                <span class="pagina pagina-deshabilitada" aria-disabled="true">Siguiente ›</span>
+                            @endif
+                        </nav>
+                    @endif
                 </div>
 
             @endif
